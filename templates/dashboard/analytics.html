@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% block title %}Analytiques — BMO{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Analytiques</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Tableau de bord analytique</h4>
+    <small class="text-muted">Analyse avancée des demandes de recrutement</small>
+  </div>
+  <div class="d-flex gap-2">
+    <select class="form-select form-select-sm" id="periodFilter" onchange="updateAllCharts()">
+      <option value="12">12 derniers mois</option>
+      <option value="6">6 derniers mois</option>
+      <option value="3">3 derniers mois</option>
+    </select>
+  </div>
+</div>
+
+<!-- Chart row 1: Evolution + Répartition statuts -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-graph-up me-2 text-primary"></i>Évolution temporelle des demandes</span>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-secondary active" onclick="setChartType('line')">Ligne</button>
+          <button class="btn btn-outline-secondary" onclick="setChartType('bar')">Barres</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="evolutionChart" height="100"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-pie-chart me-2 text-primary"></i>Répartition par statut</div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="statutChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart row 2: Société + Contrat -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-building me-2 text-primary"></i>Demandes par société</div>
+      <div class="card-body">
+        <canvas id="societeChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-briefcase me-2 text-primary"></i>Répartition par type de contrat</div>
+      <div class="card-body">
+        <canvas id="contratChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart row 3: Délais de traitement -->
+<div class="row g-3">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-stopwatch me-2 text-primary"></i>Délais de traitement moyens (jours)
+        <span class="text-muted small ms-2">Temps entre soumission et décision</span>
+      </div>
+      <div class="card-body">
+        <canvas id="delaisChart" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const PRIMARY = '#1e408a';
+const COLORS = ['#1e408a', '#2d5cb8', '#4a7fd4', '#7aa4e8', '#a8c4f0', '#c9d9f8'];
+const STATUS_COLORS = { 'Brouillon': '#6c757d', 'En attente': '#ffc107', 'Validée': '#198754', 'Rejetée': '#dc3545' };
+
+let evolutionChart, statutChart, societeChart, contratChart, delaisChart;
+let currentChartType = 'line';
+
+async function loadChart(url, id, builder) {
+  const resp = await fetch(url);
+  const data = await resp.json();
+  builder(id, data);
+}
+
+function buildEvolutionChart(id, data) {
+  const ctx = document.getElementById(id).getContext('2d');
+  if (evolutionChart) evolutionChart.destroy();
+  evolutionChart = new Chart(ctx, {
+    type: currentChartType,
+    data: {
+      labels: data.labels,
+      datasets: [
+        {
+          label: 'Total demandes',
+          data: data.totaux,
+          borderColor: PRIMARY,
+          backgroundColor: currentChartType === 'line' ? 'rgba(30,64,138,.1)' : 'rgba(30,64,138,.7)',
+          fill: true, tension: 0.4, borderWidth: 2, pointRadius: 4,
+        },
+        {
+          label: 'Validées',
+          data: data.validees,
+          borderColor: '#198754',
+          backgroundColor: currentChartType === 'line' ? 'rgba(25,135,84,.1)' : 'rgba(25,135,84,.7)',
+          fill: true, tension: 0.4, borderWidth: 2, pointRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top' },
+        tooltip: { backgroundColor: 'rgba(0,0,0,.8)' }
+      },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function buildStatutChart(id, data) {
+  const ctx = document.getElementById(id).getContext('2d');
+  if (statutChart) statutChart.destroy();
+  statutChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: data.labels,
+      datasets: [{ data: data.data, backgroundColor: data.colors, borderWidth: 3, borderColor: '#fff' }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${ctx.label}: ${ctx.parsed} (${Math.round(ctx.parsed / ctx.dataset.data.reduce((a,b)=>a+b,0)*100)}%)`
+          }
+        }
+      }
+    }
+  });
+}
+
+function buildSocieteChart(id, data) {
+  const ctx = document.getElementById(id).getContext('2d');
+  if (societeChart) societeChart.destroy();
+  societeChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: 'Demandes',
+        data: data.data,
+        backgroundColor: COLORS,
+        borderRadius: 6, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function buildContratChart(id, data) {
+  const ctx = document.getElementById(id).getContext('2d');
+  if (contratChart) contratChart.destroy();
+  contratChart = new Chart(ctx, {
+    type: 'polarArea',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        data: data.data,
+        backgroundColor: ['rgba(30,64,138,.7)', 'rgba(25,135,84,.7)', 'rgba(253,126,20,.7)'],
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+}
+
+function buildDelaisChart(id, data) {
+  const ctx = document.getElementById(id).getContext('2d');
+  if (delaisChart) delaisChart.destroy();
+  delaisChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: 'Délai moyen (jours)',
+        data: data.data,
+        backgroundColor: (ctx) => {
+          const v = ctx.raw;
+          return v <= 3 ? 'rgba(25,135,84,.7)' : v <= 7 ? 'rgba(255,193,7,.7)' : 'rgba(220,53,69,.7)';
+        },
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        annotation: { annotations: {
+          target: { type: 'line', yMin: 5, yMax: 5, borderColor: 'rgba(0,0,0,.3)', borderDash: [6,4],
+            label: { content: 'Objectif 5j', display: true, position: 'end' } }
+        }}
+      },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Jours' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function setChartType(type) {
+  currentChartType = type;
+  document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.toggle('active', b.textContent === (type === 'line' ? 'Ligne' : 'Barres')));
+  loadChart("{% url 'dashboard:api_evolution' %}", 'evolutionChart', buildEvolutionChart);
+}
+
+function updateAllCharts() {
+  loadChart("{% url 'dashboard:api_evolution' %}", 'evolutionChart', buildEvolutionChart);
+  loadChart("{% url 'dashboard:api_statut' %}", 'statutChart', buildStatutChart);
+  loadChart("{% url 'dashboard:api_societe' %}", 'societeChart', buildSocieteChart);
+  loadChart("{% url 'dashboard:api_contrat' %}", 'contratChart', buildContratChart);
+  loadChart("{% url 'dashboard:api_delais' %}", 'delaisChart', buildDelaisChart);
+}
+
+// Initial load
+updateAllCharts();
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Demandes — BMO{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Demandes</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">Demandes de recrutement</h4>
+    <small class="text-muted">{{ total }} demande{{ total|pluralize }}</small>
+  </div>
+  {% if user.role in 'MANAGER,ADMIN' or user.is_superuser %}
+  <a href="{% url 'demandes:create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-2"></i>Nouvelle demande
+  </a>
+  {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-2">
+        {{ filtre_form.statut }}
+      </div>
+      <div class="col-md-3">
+        {{ filtre_form.societe }}
+      </div>
+      <div class="col-md-2">
+        {{ filtre_form.type_contrat }}
+      </div>
+      <div class="col-md-2">
+        {{ filtre_form.date_debut }}
+      </div>
+      <div class="col-md-2">
+        {{ filtre_form.recherche }}
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>N°</th>
+            <th>Société</th>
+            <th>Lieu</th>
+            <th>Type contrat</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th>Manager</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in demandes %}
+          <tr>
+            <td><a href="{% url 'demandes:detail' d.pk %}" class="text-primary fw-semibold">{{ d.reference }}</a></td>
+            <td>{{ d.societe }}</td>
+            <td class="text-muted small">{{ d.lieu_prise_service|truncatechars:30 }}</td>
+            <td><span class="badge bg-secondary">{{ d.get_type_contrat_display }}</span></td>
+            <td>
+              <span class="badge badge-statut-{{ d.statut|lower }}">{{ d.get_statut_display }}</span>
+            </td>
+            <td class="text-muted small">{{ d.date_creation|date:"d/m/Y" }}</td>
+            <td class="text-muted small">{{ d.manager.get_full_name }}</td>
+            <td class="text-center">
+              <div class="btn-group btn-group-sm">
+                <a href="{% url 'demandes:detail' d.pk %}" class="btn btn-outline-secondary" title="Voir">
+                  <i class="bi bi-eye"></i>
+                </a>
+                {% if d.statut == 'BROUILLON' and user.role == 'MANAGER' or user.is_superuser or user.role == 'ADMIN' %}
+                <a href="{% url 'demandes:update' d.pk %}" class="btn btn-outline-primary" title="Modifier">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                {% endif %}
+                {% if d.statut == 'EN_ATTENTE' and user.can_validate %}
+                <a href="{% url 'demandes:validate' d.pk %}" class="btn btn-outline-success" title="Valider">
+                  <i class="bi bi-check-lg"></i>
+                </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="bi bi-inbox display-4 d-block mb-2"></i>
+              Aucune demande trouvée.
+              {% if user.role in 'MANAGER,ADMIN' or user.is_superuser %}
+              <a href="{% url 'demandes:create' %}">Créer une nouvelle demande</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  {% if demandes.has_other_pages %}
+  <div class="card-footer">
+    <nav>
+      <ul class="pagination pagination-sm mb-0 justify-content-center">
+        {% if demandes.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ demandes.previous_page_number }}&{{ request.GET.urlencode }}">Précédent</a>
+        </li>
+        {% endif %}
+        {% for i in demandes.paginator.page_range %}
+        <li class="page-item {% if demandes.number == i %}active{% endif %}">
+          <a class="page-link" href="?page={{ i }}&{{ request.GET.urlencode }}">{{ i }}</a>
+        </li>
+        {% endfor %}
+        {% if demandes.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ demandes.next_page_number }}&{{ request.GET.urlencode }}">Suivant</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    <div class="text-center text-muted small mt-1">
+      Affichage de {{ demandes.start_index }} à {{ demandes.end_index }} sur {{ total }} résultats
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

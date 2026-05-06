@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Valider {{ demande.reference }} — BMO{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'demandes:list' %}">Demandes</a></li>
+<li class="breadcrumb-item"><a href="{% url 'demandes:detail' demande.pk %}">{{ demande.reference }}</a></li>
+<li class="breadcrumb-item active">Validation</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h4 class="fw-bold mb-4"><i class="bi bi-check-circle me-2 text-primary"></i>Validation de la demande</h4>
+
+    <!-- Demand summary -->
+    <div class="card mb-3 border-primary border-opacity-25">
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-6"><small class="text-muted">Référence</small><div class="fw-bold text-primary">{{ demande.reference }}</div></div>
+          <div class="col-6"><small class="text-muted">Société</small><div class="fw-semibold">{{ demande.societe }}</div></div>
+          <div class="col-6"><small class="text-muted">Manager</small><div>{{ demande.manager.get_full_name }}</div></div>
+          <div class="col-6"><small class="text-muted">Type contrat</small><div><span class="badge bg-primary">{{ demande.get_type_contrat_display }}</span></div></div>
+          <div class="col-6"><small class="text-muted">Lieu</small><div>{{ demande.lieu_prise_service }}</div></div>
+          <div class="col-6"><small class="text-muted">Démarrage souhaité</small><div>{{ demande.date_demarrage|date:"d/m/Y" }}</div></div>
+          {% if demande.date_soumission %}
+          <div class="col-12">
+            <small class="text-muted">Soumis le</small>
+            <div>{{ demande.date_soumission|date:"d/m/Y à H:i" }}</div>
+          </div>
+          {% endif %}
+        </div>
+        <div class="mt-2">
+          <a href="{% url 'demandes:detail' demande.pk %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-eye me-1"></i>Voir la demande complète
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation form -->
+    <div class="card">
+      <div class="card-header fw-semibold">Votre décision</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-4">
+            <div class="row g-3">
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="action" id="valider" value="VALIDER" checked>
+                <label class="btn btn-outline-success w-100 py-3" for="valider">
+                  <i class="bi bi-check-circle-fill d-block fs-2 mb-1"></i>
+                  <strong>Valider</strong>
+                </label>
+              </div>
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="action" id="rejeter" value="REJETER">
+                <label class="btn btn-outline-danger w-100 py-3" for="rejeter">
+                  <i class="bi bi-x-circle-fill d-block fs-2 mb-1"></i>
+                  <strong>Rejeter</strong>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-500">Commentaire <span id="comment-required" class="text-danger">(requis si rejet)</span></label>
+            {{ form.commentaire }}
+            {% if form.commentaire.errors %}<div class="invalid-feedback d-block">{{ form.commentaire.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="d-flex justify-content-between">
+            <a href="{% url 'demandes:detail' demande.pk %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-2"></i>Retour
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-2"></i>Confirmer la décision
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

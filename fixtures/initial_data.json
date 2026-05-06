@@ -1,0 +1,33 @@
+[
+  {"model": "demandes.societe", "pk": 1, "fields": {"nom": "Transport Express", "code": "TE", "adresse": "", "actif": true}},
+  {"model": "demandes.societe", "pk": 2, "fields": {"nom": "Logistics Pro", "code": "LP", "adresse": "", "actif": true}},
+  {"model": "demandes.societe", "pk": 3, "fields": {"nom": "Fret Services", "code": "FS", "adresse": "", "actif": true}},
+  {"model": "demandes.societe", "pk": 4, "fields": {"nom": "Route National", "code": "RN", "adresse": "", "actif": true}},
+
+  {"model": "demandes.vehicule", "pk": 1, "fields": {"nom": "Fourgon", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.vehicule", "pk": 2, "fields": {"nom": "Porteur", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.vehicule", "pk": 3, "fields": {"nom": "SPL", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.vehicule", "pk": 4, "fields": {"nom": "Tracteur", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.vehicule", "pk": 5, "fields": {"nom": "Benne", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.vehicule", "pk": 6, "fields": {"nom": "Citerne", "type": "", "description": "", "actif": true}},
+
+  {"model": "demandes.formation", "pk": 1, "fields": {"nom": "Permis C", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.formation", "pk": 2, "fields": {"nom": "Permis CE", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.formation", "pk": 3, "fields": {"nom": "FIMO", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.formation", "pk": 4, "fields": {"nom": "FCO", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.formation", "pk": 5, "fields": {"nom": "ADR", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.formation", "pk": 6, "fields": {"nom": "ADR 1.3", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.formation", "pk": 7, "fields": {"nom": "CACES 1.3", "type": "", "description": "", "actif": true}},
+  {"model": "demandes.formation", "pk": 8, "fields": {"nom": "Matieres dangereuses", "type": "", "description": "", "actif": true}},
+
+  {"model": "demandes.zonegeographique", "pk": 1, "fields": {"nom": "Ile-de-France", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 2, "fields": {"nom": "Auvergne-Rhone-Alpes", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 3, "fields": {"nom": "Provence-Alpes-Cote d'Azur", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 4, "fields": {"nom": "Occitanie", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 5, "fields": {"nom": "Hauts-de-France", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 6, "fields": {"nom": "Grand Est", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 7, "fields": {"nom": "Bretagne", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 8, "fields": {"nom": "Pays de la Loire", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 9, "fields": {"nom": "Normandie", "description": ""}},
+  {"model": "demandes.zonegeographique", "pk": 10, "fields": {"nom": "Nouvelle-Aquitaine", "description": ""}}
+]

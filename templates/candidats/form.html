@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre }} — BMO{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{% url 'candidats:list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <h2 class="fw-bold mb-0"><i class="bi bi-person-plus-fill me-2 text-primary"></i>{{ titre }}</h2>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="row g-4">
+
+    <!-- Infos personnelles -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-transparent fw-bold"><i class="bi bi-person me-2 text-primary"></i>Informations personnelles</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Prénom <span class="text-danger">*</span></label>
+              {{ form.prenom }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Nom <span class="text-danger">*</span></label>
+              {{ form.nom }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Téléphone</label>
+              {{ form.telephone }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Ville</label>
+              {{ form.ville }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Code postal</label>
+              {{ form.code_postal }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Source</label>
+              {{ form.source }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statut et dispo -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-transparent fw-bold"><i class="bi bi-info-circle me-2 text-primary"></i>Statut & Disponibilité</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold">Statut</label>
+              {{ form.statut }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Disponible à partir du</label>
+              {{ form.date_disponibilite }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Expérience</label>
+              {{ form.experience }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Prétention salariale (€/mois)</label>
+              {{ form.pretention_salariale }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-header bg-transparent fw-bold"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>CV</div>
+        <div class="card-body">
+          {% if candidat.cv %}
+          <div class="mb-2">
+            <a href="{{ candidat.cv.url }}" target="_blank" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-file-earmark-pdf me-1"></i>CV actuel
+            </a>
+          </div>
+          {% endif %}
+          {{ form.cv }}
+          <div class="form-text">Formats acceptés : PDF, Word</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Véhicules -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-transparent fw-bold"><i class="bi bi-truck me-2 text-primary"></i>Véhicules maîtrisés</div>
+        <div class="card-body">
+          {% for checkbox in form.vehicules %}
+          <div class="form-check mb-1">
+            {{ checkbox.tag }}
+            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Formations -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-transparent fw-bold"><i class="bi bi-patch-check me-2 text-primary"></i>Formations & Permis</div>
+        <div class="card-body">
+          {% for checkbox in form.formations %}
+          <div class="form-check mb-1">
+            {{ checkbox.tag }}
+            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Zones et mobilité -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-transparent fw-bold"><i class="bi bi-geo me-2 text-primary"></i>Zones géographiques</div>
+        <div class="card-body">
+          <div class="form-check mb-3 p-2 bg-success-subtle rounded">
+            {{ form.mobilite_nationale }}
+            <label class="form-check-label fw-semibold text-success" for="{{ form.mobilite_nationale.id_for_label }}">
+              <i class="bi bi-globe me-1"></i>Mobilité nationale
+            </label>
+          </div>
+          {% for checkbox in form.zones %}
+          <div class="form-check mb-1">
+            {{ checkbox.tag }}
+            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-transparent fw-bold"><i class="bi bi-journal me-2 text-primary"></i>Notes internes</div>
+        <div class="card-body">{{ form.notes }}</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-4">
+    <a href="{% url 'candidats:list' %}" class="btn btn-outline-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check-lg me-2"></i>Enregistrer
+    </button>
+  </div>
+</form>
+{% endblock %}

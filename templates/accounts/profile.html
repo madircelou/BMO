@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil - BMO{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-0"><i class="bi bi-person-circle me-2 text-primary"></i>Mon profil</h2>
+    <p class="text-muted mb-0">Gérez vos informations personnelles</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm text-center p-4">
+      <div class="avatar-circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width:80px;height:80px;font-size:2rem;font-weight:700;">
+        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+      </div>
+      <h5 class="fw-bold mb-0">{{ user.get_full_name }}</h5>
+      <p class="text-muted mb-3">{{ user.email }}</p>
+      {% if user.role == 'MANAGER' %}
+        <span class="badge bg-primary">Manager</span>
+      {% elif user.role == 'DIRECTION' %}
+        <span class="badge bg-success">Direction</span>
+      {% elif user.role == 'ADMIN' %}
+        <span class="badge bg-danger">Administrateur</span>
+      {% elif user.role == 'RH' %}
+        <span class="badge bg-warning text-dark">Service RH</span>
+      {% endif %}
+      <hr>
+      <div class="text-start small">
+        {% if user.service %}
+        <div class="mb-2"><i class="bi bi-building me-2 text-muted"></i>{{ user.service }}</div>
+        {% endif %}
+        {% if user.telephone %}
+        <div class="mb-2"><i class="bi bi-telephone me-2 text-muted"></i>{{ user.telephone }}</div>
+        {% endif %}
+        <div class="mb-2"><i class="bi bi-calendar me-2 text-muted"></i>Membre depuis {{ user.date_joined|date:"M Y" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-transparent border-0 pt-4 px-4">
+        <h5 class="fw-bold mb-0">Modifier mes informations</h5>
+      </div>
+      <div class="card-body px-4 pb-4">
+        {% if messages %}
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+          {% endfor %}
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Prénom <span class="text-danger">*</span></label>
+              <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" class="form-control {% if form.first_name.errors %}is-invalid{% endif %}" required>
+              {% for e in form.first_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Nom <span class="text-danger">*</span></label>
+              <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" class="form-control {% if form.last_name.errors %}is-invalid{% endif %}" required>
+              {% for e in form.last_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+              <input type="email" name="email" value="{{ form.email.value|default:'' }}" class="form-control {% if form.email.errors %}is-invalid{% endif %}" required>
+              {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Téléphone</label>
+              <input type="text" name="telephone" value="{{ form.telephone.value|default:'' }}" class="form-control {% if form.telephone.errors %}is-invalid{% endif %}">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Service</label>
+              <input type="text" name="service" value="{{ form.service.value|default:'' }}" class="form-control">
+            </div>
+          </div>
+          <div class="d-flex justify-content-end mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-2"></i>Enregistrer les modifications
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+      <div class="card-header bg-transparent border-0 pt-4 px-4">
+        <h5 class="fw-bold mb-0">Changer de mot de passe</h5>
+      </div>
+      <div class="card-body px-4 pb-4">
+        <p class="text-muted small">Utilisez le lien ci-dessous pour modifier votre mot de passe en toute sécurité.</p>
+        <a href="{% url 'password_change' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-key me-2"></i>Modifier le mot de passe
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

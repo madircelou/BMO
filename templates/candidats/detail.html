@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}{{ candidat.get_full_name }} — CVthèque BMO{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{% url 'candidats:list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <div class="flex-grow-1">
+    <h2 class="fw-bold mb-0">{{ candidat.prenom }} {{ candidat.nom }}</h2>
+    <small class="text-muted">Ajouté le {{ candidat.date_ajout|date:"d/m/Y" }}{% if candidat.source %} · Source : {{ candidat.source }}{% endif %}</small>
+  </div>
+  <a href="{% url 'candidats:update' candidat.pk %}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-pencil me-1"></i>Modifier
+  </a>
+  {% if candidat.cv %}
+  <a href="{{ candidat.cv.url }}" target="_blank" class="btn btn-danger btn-sm">
+    <i class="bi bi-file-earmark-pdf me-1"></i>Voir le CV
+  </a>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <!-- Infos principales -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-2" style="width:64px;height:64px;font-size:1.5rem;font-weight:700;">
+            {{ candidat.prenom|first|upper }}{{ candidat.nom|first|upper }}
+          </div>
+          <h5 class="fw-bold mb-0">{{ candidat.prenom }} {{ candidat.nom }}</h5>
+          <div class="mt-1">
+            {% if candidat.statut == 'DISPONIBLE' %}
+              <span class="badge bg-success">Disponible</span>
+            {% elif candidat.statut == 'EN_RECHERCHE' %}
+              <span class="badge bg-primary">En recherche active</span>
+            {% elif candidat.statut == 'EN_POSTE' %}
+              <span class="badge bg-warning text-dark">En poste</span>
+            {% else %}
+              <span class="badge bg-secondary">Archivé</span>
+            {% endif %}
+          </div>
+        </div>
+        <hr>
+        {% if candidat.email %}
+        <div class="mb-2 small"><i class="bi bi-envelope me-2 text-muted"></i><a href="mailto:{{ candidat.email }}">{{ candidat.email }}</a></div>
+        {% endif %}
+        {% if candidat.telephone %}
+        <div class="mb-2 small"><i class="bi bi-telephone me-2 text-muted"></i>{{ candidat.telephone }}</div>
+        {% endif %}
+        {% if candidat.ville %}
+        <div class="mb-2 small"><i class="bi bi-geo-alt me-2 text-muted"></i>{{ candidat.ville }}{% if candidat.code_postal %} ({{ candidat.code_postal }}){% endif %}</div>
+        {% endif %}
+        {% if candidat.date_disponibilite %}
+        <div class="mb-2 small"><i class="bi bi-calendar-check me-2 text-muted"></i>Disponible le {{ candidat.date_disponibilite|date:"d/m/Y" }}</div>
+        {% endif %}
+        {% if candidat.pretention_salariale %}
+        <div class="mb-2 small"><i class="bi bi-currency-euro me-2 text-muted"></i>{{ candidat.pretention_salariale|floatformat:0 }} €/mois</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if candidat.notes %}
+    <div class="card shadow-sm">
+      <div class="card-header bg-transparent"><strong>Notes internes</strong></div>
+      <div class="card-body small">{{ candidat.notes|linebreaks }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Compétences -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-transparent"><strong><i class="bi bi-truck me-2"></i>Véhicules maîtrisés</strong></div>
+      <div class="card-body">
+        {% for v in candidat.vehicules.all %}
+          <span class="badge bg-secondary me-1 mb-1 fs-6">{{ v.nom }}</span>
+        {% empty %}
+          <span class="text-muted small">Aucun renseigné</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-transparent"><strong><i class="bi bi-patch-check me-2"></i>Formations & Permis</strong></div>
+      <div class="card-body">
+        {% for f in candidat.formations.all %}
+          <span class="badge bg-primary me-1 mb-1 fs-6">{{ f.nom }}</span>
+        {% empty %}
+          <span class="text-muted small">Aucun renseigné</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-transparent"><strong><i class="bi bi-geo me-2"></i>Zones géographiques</strong></div>
+      <div class="card-body">
+        {% if candidat.mobilite_nationale %}
+          <span class="badge bg-success fs-6"><i class="bi bi-globe me-1"></i>Mobilité nationale</span>
+        {% else %}
+          {% for z in candidat.zones.all %}
+            <span class="badge bg-info text-dark me-1 mb-1 fs-6">{{ z.nom }}</span>
+          {% empty %}
+            <span class="text-muted small">Aucune zone renseignée</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-transparent"><strong><i class="bi bi-briefcase me-2"></i>Expérience</strong></div>
+      <div class="card-body">
+        <span class="fs-5">{{ candidat.get_experience_display|default:"Non renseignée" }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

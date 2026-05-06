@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}CVthèque — BMO{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0"><i class="bi bi-person-lines-fill me-2 text-primary"></i>CVthèque</h2>
+    <p class="text-muted mb-0">{{ total }} candidat{{ total|pluralize }} enregistré{{ total|pluralize }}</p>
+  </div>
+  <a href="{% url 'candidats:create' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus-fill me-2"></i>Nouveau candidat
+  </a>
+</div>
+
+<!-- Filtres -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">{{ filtre_form.recherche }}</div>
+      <div class="col-md-2">{{ filtre_form.statut }}</div>
+      <div class="col-md-2">{{ filtre_form.formation }}</div>
+      <div class="col-md-2">{{ filtre_form.vehicule }}</div>
+      <div class="col-md-2">{{ filtre_form.zone }}</div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Liste -->
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Candidat</th>
+            <th>Localisation</th>
+            <th>Expérience</th>
+            <th>Véhicules / Formations</th>
+            <th>Prétention</th>
+            <th>Statut</th>
+            <th>CV</th>
+            <th class="text-end pe-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in candidats %}
+          <tr style="cursor:pointer" onclick="window.location='{% url 'candidats:detail' c.pk %}'">
+            <td class="ps-4">
+              <div class="fw-semibold">{{ c.prenom }} {{ c.nom }}</div>
+              <small class="text-muted">{{ c.email }}</small>
+            </td>
+            <td>{{ c.ville|default:"—" }}</td>
+            <td>{{ c.get_experience_display|default:"—" }}</td>
+            <td>
+              {% for v in c.vehicules.all %}<span class="badge bg-secondary-subtle text-secondary me-1">{{ v.nom }}</span>{% endfor %}
+              {% for f in c.formations.all %}<span class="badge bg-primary-subtle text-primary me-1">{{ f.nom }}</span>{% endfor %}
+            </td>
+            <td>{% if c.pretention_salariale %}{{ c.pretention_salariale|floatformat:0 }} €/mois{% else %}—{% endif %}</td>
+            <td>
+              {% if c.statut == 'DISPONIBLE' %}
+                <span class="badge bg-success-subtle text-success">Disponible</span>
+              {% elif c.statut == 'EN_RECHERCHE' %}
+                <span class="badge bg-primary-subtle text-primary">En recherche</span>
+              {% elif c.statut == 'EN_POSTE' %}
+                <span class="badge bg-warning-subtle text-warning">En poste</span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary">Archivé</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.cv %}
+                <a href="{{ c.cv.url }}" target="_blank" onclick="event.stopPropagation()" class="btn btn-sm btn-outline-danger" title="Voir CV">
+                  <i class="bi bi-file-earmark-pdf"></i>
+                </a>
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            <td class="text-end pe-4" onclick="event.stopPropagation()">
+              <a href="{% url 'candidats:update' c.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'candidats:delete' c.pk %}" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="bi bi-people display-4 d-block mb-2 opacity-25"></i>
+              Aucun candidat dans la CVthèque.<br>
+              <a href="{% url 'candidats:create' %}" class="btn btn-primary mt-3">
+                <i class="bi bi-person-plus me-2"></i>Ajouter le premier candidat
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if candidats.has_other_pages %}
+  <div class="card-footer d-flex justify-content-center">
+    <nav><ul class="pagination pagination-sm mb-0">
+      {% if candidats.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ candidats.previous_page_number }}&{{ request.GET.urlencode }}">‹</a></li>
+      {% endif %}
+      {% for i in candidats.paginator.page_range %}
+      <li class="page-item {% if candidats.number == i %}active{% endif %}"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+      {% endfor %}
+      {% if candidats.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ candidats.next_page_number }}">›</a></li>
+      {% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

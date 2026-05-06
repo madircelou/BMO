@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Soumettre la demande — BMO{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+
+    {% if alertes_jcmo %}
+    <div class="card border-warning shadow-sm mb-4">
+      <div class="card-header bg-warning text-dark fw-bold">
+        <i class="bi bi-shield-exclamation me-2"></i>Vérification conformité légale (JCMO)
+        <span class="badge bg-dark ms-2">{{ alertes_jcmo|length }} alerte{{ alertes_jcmo|length|pluralize }}</span>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">L'analyse France Travail a détecté des points de vigilance. Vous pouvez tout de même soumettre, mais il est recommandé de corriger ces éléments.</p>
+        {% for alerte in alertes_jcmo %}
+        <div class="alert alert-warning d-flex gap-3 py-2 mb-2">
+          <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
+          <div>
+            <div class="fw-semibold small">{{ alerte.categorie }}</div>
+            <div class="small">{{ alerte.message }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% elif erreur_jcmo %}
+    <div class="alert alert-secondary small mb-4">
+      <i class="bi bi-info-circle me-2"></i>Vérification JCMO non disponible : {{ erreur_jcmo }}
+    </div>
+    {% else %}
+    <div class="alert alert-success mb-4">
+      <i class="bi bi-shield-check me-2"></i><strong>Conformité légale vérifiée</strong> — Aucune alerte détectée par l'analyse JCMO.
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-send-fill text-primary display-3 mb-3"></i>
+        <h4 class="fw-bold">Soumettre pour validation ?</h4>
+        <p class="text-muted">La demande <strong>{{ demande.reference }}</strong> sera envoyée à la direction pour validation.<br>Vous ne pourrez plus la modifier tant qu'elle est en attente.</p>
+        <div class="d-flex justify-content-center gap-3 mt-4">
+          <a href="{% url 'demandes:detail' demande.pk %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>{% if alertes_jcmo %}Corriger d'abord{% else %}Annuler{% endif %}
+          </a>
+          <form method="post" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-send me-2"></i>Confirmer la soumission
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

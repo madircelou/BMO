@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — BMO{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'demandes:list' %}">Demandes</a></li>
+<li class="breadcrumb-item active">{{ title }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <h4 class="fw-bold mb-4">
+      <i class="bi bi-file-earmark-plus me-2 text-primary"></i>{{ title }}
+    </h4>
+
+    <form method="post" id="demandeForm">
+      {% csrf_token %}
+
+      <!-- Section 1: General info -->
+      <div class="card mb-3">
+        <div class="card-header fw-semibold">
+          <i class="bi bi-1-circle-fill me-2 text-primary"></i>Informations générales
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-500">Société <span class="text-danger">*</span></label>
+              {{ form.societe }}
+              {% if form.societe.errors %}<div class="invalid-feedback d-block">{{ form.societe.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">Lieu de prise de service <span class="text-danger">*</span></label>
+              {{ form.lieu_prise_service }}
+              {% if form.lieu_prise_service.errors %}<div class="invalid-feedback d-block">{{ form.lieu_prise_service.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-500">Type de contrat <span class="text-danger">*</span></label>
+              <div class="d-flex gap-4 mt-1">
+                {% for radio in form.type_contrat %}
+                <div class="form-check">
+                  {{ radio.tag }}
+                  <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                </div>
+                {% endfor %}
+              </div>
+              {% if form.type_contrat.errors %}<div class="invalid-feedback d-block">{{ form.type_contrat.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">Date de démarrage souhaitée <span class="text-danger">*</span></label>
+              {{ form.date_demarrage }}
+              {% if form.date_demarrage.errors %}<div class="invalid-feedback d-block">{{ form.date_demarrage.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6" id="date-fin-group">
+              <label class="form-label fw-500">Date de fin <span id="date-fin-required" class="text-danger" style="display:none">*</span></label>
+              {{ form.date_fin }}
+              {% if form.date_fin.errors %}<div class="invalid-feedback d-block">{{ form.date_fin.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Post characteristics -->
+      <div class="card mb-3">
+        <div class="card-header fw-semibold">
+          <i class="bi bi-2-circle-fill me-2 text-primary"></i>Caractéristiques du poste
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-500">Types de véhicules</label>
+              <div class="row g-1">
+                {% for checkbox in form.vehicules %}
+                <div class="col-6">
+                  <div class="form-check">
+                    {{ checkbox.tag }}
+                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">Formations requises</label>
+              <div class="row g-1">
+                {% for checkbox in form.formations %}
+                <div class="col-6">
+                  <div class="form-check">
+                    {{ checkbox.tag }}
+                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-500">Zone géographique</label>
+              {{ form.zone_geographique }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-500">Manutention</label>
+              {{ form.manutention }}
+            </div>
+            <div class="col-md-4" id="detail-manutention-group" style="display:none">
+              <label class="form-label fw-500">Précision manutention</label>
+              {{ form.detail_manutention }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">Horaires de travail</label>
+              {{ form.horaires_travail }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">Jours de travail</label>
+              {{ form.jours_travail }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Dynamic fields per contract type -->
+      <!-- CDI fields -->
+      <div class="card mb-3 contrat-section" id="cdi-section" style="display:none">
+        <div class="card-header fw-semibold bg-success bg-opacity-10">
+          <i class="bi bi-3-circle-fill me-2 text-success"></i>Conditions CDI
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-500">Salaire proposé (€/mois)</label>
+              {{ form.salaire_propose }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">Période d'essai (mois)</label>
+              {{ form.periode_essai }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CDD fields -->
+      <div class="card mb-3 contrat-section" id="cdd-section" style="display:none">
+        <div class="card-header fw-semibold bg-warning bg-opacity-10">
+          <i class="bi bi-3-circle-fill me-2 text-warning"></i>Conditions CDD
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-500">Durée du contrat (jours) <span class="text-danger">*</span></label>
+              {{ form.duree_contrat }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-500">Motif du CDD</label>
+              {{ form.motif_cdd }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interim fields -->
+      <div class="card mb-3 contrat-section" id="interim-section" style="display:none">
+        <div class="card-header fw-semibold bg-info bg-opacity-10">
+          <i class="bi bi-3-circle-fill me-2 text-info"></i>Conditions Intérim
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-500">Agence d'intérim</label>
+              {{ form.agence_interim }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-500">Taux horaire (€/h)</label>
+              {{ form.taux_horaire_interim }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-500">Durée estimée (jours)</label>
+              {{ form.duree_contrat }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Details -->
+      <div class="card mb-3">
+        <div class="card-header fw-semibold">
+          <i class="bi bi-4-circle-fill me-2 text-primary"></i>Détails
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-500">Motif de recrutement <span class="text-danger">*</span></label>
+              {{ form.motif_recrutement }}
+              {% if form.motif_recrutement.errors %}<div class="invalid-feedback d-block">{{ form.motif_recrutement.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-500">Détails de la tournée</label>
+              {{ form.details_tournee }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-500">Commentaire</label>
+              {{ form.commentaire_manager }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <a href="{% url 'demandes:list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+          </a>
+          <div class="d-flex gap-2">
+            <button type="submit" name="brouillon" class="btn btn-outline-primary">
+              <i class="bi bi-save me-2"></i>Enregistrer brouillon
+            </button>
+            <button type="submit" name="soumettre" class="btn btn-success">
+              <i class="bi bi-send me-2"></i>Soumettre pour validation
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Dynamic fields based on contract type
+function updateContractFields() {
+  const selected = document.querySelector('input[name="type_contrat"]:checked');
+  const type = selected ? selected.value : '';
+
+  document.querySelectorAll('.contrat-section').forEach(s => s.style.display = 'none');
+  const dateFinGroup = document.getElementById('date-fin-group');
+  const dateFinRequired = document.getElementById('date-fin-required');
+
+  if (type === 'CDI') {
+    document.getElementById('cdi-section').style.display = 'block';
+    dateFinRequired.style.display = 'none';
+  } else if (type === 'CDD') {
+    document.getElementById('cdd-section').style.display = 'block';
+    dateFinRequired.style.display = 'inline';
+  } else if (type === 'INTERIM') {
+    document.getElementById('interim-section').style.display = 'block';
+    dateFinRequired.style.display = 'none';
+  }
+}
+
+// Manutention detail toggle
+function updateManutention() {
+  const val = document.getElementById('id_manutention').value;
+  const group = document.getElementById('detail-manutention-group');
+  group.style.display = val !== 'NON' ? 'block' : 'none';
+}
+
+document.querySelectorAll('input[name="type_contrat"]').forEach(r => {
+  r.addEventListener('change', updateContractFields);
+});
+document.getElementById('id_manutention').addEventListener('change', updateManutention);
+
+// Initial state
+updateContractFields();
+updateManutention();
+
+{% if demande %}
+// If editing, show relevant section
+updateContractFields();
+{% endif %}
+</script>
+{% endblock %}

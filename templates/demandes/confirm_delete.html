@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer la demande — BMO{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card border-danger">
+      <div class="card-body py-5 text-center">
+        <i class="bi bi-trash-fill text-danger display-3 mb-3"></i>
+        <h4 class="fw-bold">Supprimer la demande ?</h4>
+        <p class="text-muted">Voulez-vous vraiment supprimer <strong>{{ demande.reference }}</strong> ? Cette action est irréversible.</p>
+        <div class="d-flex justify-content-center gap-3 mt-4">
+          <a href="{% url 'demandes:detail' demande.pk %}" class="btn btn-outline-secondary">Annuler</a>
+          <form method="post" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+              <i class="bi bi-trash me-2"></i>Supprimer définitivement
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

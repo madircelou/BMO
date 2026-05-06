@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des utilisateurs - BMO{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0"><i class="bi bi-people-fill me-2 text-primary"></i>Utilisateurs</h2>
+    <p class="text-muted mb-0">{{ users.count }} compte{{ users.count|pluralize }} enregistré{{ users.count|pluralize }}</p>
+  </div>
+  <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus-fill me-2"></i>Nouvel utilisateur
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Utilisateur</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Service</th>
+            <th>Statut</th>
+            <th class="text-end pe-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td class="ps-4">
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar-circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:38px;height:38px;font-size:.9rem;font-weight:600;flex-shrink:0;">
+                  {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                <div>
+                  <div class="fw-semibold">{{ user.get_full_name }}</div>
+                  <small class="text-muted">@{{ user.username }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ user.email }}</td>
+            <td>
+              {% if user.role == 'MANAGER' %}
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Manager</span>
+              {% elif user.role == 'DIRECTION' %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Direction</span>
+              {% elif user.role == 'ADMIN' %}
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Admin</span>
+              {% elif user.role == 'RH' %}
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Service RH</span>
+              {% endif %}
+            </td>
+            <td>{{ user.service|default:"—" }}</td>
+            <td>
+              {% if user.actif %}
+                <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle-fill me-1"></i>Actif</span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary"><i class="bi bi-x-circle-fill me-1"></i>Inactif</span>
+              {% endif %}
+            </td>
+            <td class="text-end pe-4">
+              <a href="{% url 'accounts:user_update' user.pk %}" class="btn btn-sm btn-outline-secondary me-1" title="Modifier">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              <form method="post" action="{% url 'accounts:user_toggle' user.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if user.actif %}btn-outline-warning{% else %}btn-outline-success{% endif %}" title="{% if user.actif %}Désactiver{% else %}Activer{% endif %}">
+                  <i class="bi bi-{% if user.actif %}pause-fill{% else %}play-fill{% endif %}"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              <i class="bi bi-people display-4 d-block mb-2 opacity-25"></i>
+              Aucun utilisateur trouvé.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

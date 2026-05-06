@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Benchmark marché — BMO{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'demandes:detail' demande.pk %}">{{ demande.reference }}</a></li>
+<li class="breadcrumb-item active">Benchmark</li>
+{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="bi bi-graph-up me-2 text-primary"></i>Veille & Benchmark marché</h4>
+
+<div class="card mb-3">
+  <div class="card-header fw-semibold">Paramètres de recherche</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <label class="form-label">Mots-clés</label>
+        <input type="text" id="queryInput" class="form-control" value="{{ query_default }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Localisation</label>
+        <input type="text" id="locationInput" class="form-control" value="{{ location_default }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Source</label>
+        <select id="sourceInput" class="form-select">
+          <option value="all">Toutes</option>
+          <option value="hellowork">HelloWork</option>
+          <option value="indeed">Indeed</option>
+        </select>
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <button onclick="runScrape()" class="btn btn-primary w-100">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats summary -->
+<div id="statsRow" class="row g-3 mb-3" style="display:none !important">
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div id="statTotal" class="display-6 fw-bold text-primary">—</div>
+        <div class="text-muted small">Annonces trouvées</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div id="statMin" class="display-6 fw-bold text-success">—</div>
+        <div class="text-muted small">Salaire min (€)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div id="statMax" class="display-6 fw-bold text-warning">—</div>
+        <div class="text-muted small">Salaire max (€)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div id="statMoy" class="display-6 fw-bold text-info">—</div>
+        <div class="text-muted small">Salaire moyen (€)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results -->
+<div id="loadingSpinner" class="text-center py-5" style="display:none">
+  <div class="spinner-border text-primary" role="status"></div>
+  <div class="text-muted mt-2">Recherche en cours sur les jobboards...</div>
+</div>
+
+<div id="resultsContainer" class="row g-3"></div>
+
+<div class="alert alert-info mt-3">
+  <i class="bi bi-info-circle me-2"></i>
+  <strong>Note :</strong> Le scraping dépend de la disponibilité des sites tiers. Certains résultats peuvent être incomplets si les sites ont changé leur structure.
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function runScrape() {
+  const q = document.getElementById('queryInput').value;
+  const l = document.getElementById('locationInput').value;
+  const s = document.getElementById('sourceInput').value;
+
+  document.getElementById('loadingSpinner').style.display = 'block';
+  document.getElementById('resultsContainer').innerHTML = '';
+  document.getElementById('statsRow').style.cssText = 'display:none !important';
+
+  fetch(`{% url 'scraping:api' %}?q=${encodeURIComponent(q)}&l=${encodeURIComponent(l)}&source=${s}`)
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('loadingSpinner').style.display = 'none';
+      document.getElementById('statTotal').textContent = data.total;
+      document.getElementById('statsRow').style.cssText = '';
+
+      if (data.stats_salaires && data.stats_salaires.nb_avec_salaire > 0) {
+        const s = data.stats_salaires;
+        document.getElementById('statMin').textContent = s.min.toLocaleString('fr-FR') + ' €';
+        document.getElementById('statMax').textContent = s.max.toLocaleString('fr-FR') + ' €';
+        document.getElementById('statMoy').textContent = s.moyenne.toLocaleString('fr-FR') + ' €';
+      }
+
+      const container = document.getElementById('resultsContainer');
+      if (data.results.length === 0) {
+        container.innerHTML = '<div class="col-12"><div class="alert alert-warning">Aucune annonce trouvée. Essayez d\'autres mots-clés.</div></div>';
+        return;
+      }
+
+      data.results.forEach(job => {
+        const sourceColor = job.source === 'HelloWork' ? 'success' : 'primary';
+        container.innerHTML += `
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge bg-${sourceColor}">${job.source}</span>
+                  ${job.type_contrat !== 'N/A' ? `<span class="badge bg-secondary">${job.type_contrat}</span>` : ''}
+                </div>
+                <h6 class="fw-bold mb-1">${job.titre}</h6>
+                <div class="text-muted small mb-1"><i class="bi bi-building me-1"></i>${job.entreprise}</div>
+                <div class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>${job.lieu}</div>
+                ${job.salaire !== 'Non communiqué' ? `<div class="text-success small fw-semibold"><i class="bi bi-currency-euro me-1"></i>${job.salaire}</div>` : '<div class="text-muted small">Salaire non communiqué</div>'}
+              </div>
+              <div class="card-footer bg-transparent">
+                <a href="${job.url}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                  <i class="bi bi-box-arrow-up-right me-1"></i>Voir l'annonce
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    })
+    .catch(err => {
+      document.getElementById('loadingSpinner').style.display = 'none';
+      document.getElementById('resultsContainer').innerHTML = '<div class="col-12"><div class="alert alert-danger">Erreur lors de la recherche. Veuillez réessayer.</div></div>';
+    });
+}
+</script>
+{% endblock %}

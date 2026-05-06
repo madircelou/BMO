@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% block title %}{{ demande.reference }} — BMO{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'demandes:list' %}">Demandes</a></li>
+<li class="breadcrumb-item active">{{ demande.reference }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">
+      {{ demande.reference }}
+      <span class="badge badge-statut-{{ demande.statut|lower }} ms-2">{{ demande.get_statut_display }}</span>
+    </h4>
+    <small class="text-muted">Créée le {{ demande.date_creation|date:"d/m/Y à H:i" }} par {{ demande.manager.get_full_name }}</small>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if demande.statut in 'VALIDEE,EN_ATTENTE,BROUILLON,REJETEE' %}
+    <a href="{% url 'documents:word' demande.pk %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-file-word me-1"></i>Word
+    </a>
+    <a href="{% url 'documents:pdf' demande.pk %}" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-file-pdf me-1"></i>PDF
+    </a>
+    {% endif %}
+    {% if demande.statut == 'VALIDEE' %}
+    <a href="{% url 'scraping:benchmark' demande.pk %}" class="btn btn-outline-info btn-sm">
+      <i class="bi bi-search me-1"></i>Benchmark
+    </a>
+    <a href="{% url 'france_travail:offres' demande.pk %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-briefcase me-1"></i>France Travail
+    </a>
+    <a href="{% url 'candidats:matching' demande.pk %}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-person-check-fill me-1"></i>Candidats CVthèque
+    </a>
+    {% endif %}
+    {% if demande.statut == 'EN_ATTENTE' and user.can_validate %}
+    <a href="{% url 'demandes:validate' demande.pk %}" class="btn btn-success btn-sm">
+      <i class="bi bi-check-lg me-1"></i>Valider / Rejeter
+    </a>
+    {% endif %}
+    {% if demande.statut in 'BROUILLON,REJETEE' and demande.manager == user or user.is_superuser or user.role == 'ADMIN' %}
+    <a href="{% url 'demandes:update' demande.pk %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-pencil me-1"></i>Modifier
+    </a>
+    {% if demande.statut in 'BROUILLON,REJETEE' %}
+    <a href="{% url 'demandes:submit' demande.pk %}" class="btn btn-warning btn-sm">
+      <i class="bi bi-send me-1"></i>Soumettre
+    </a>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Main info -->
+  <div class="col-lg-8">
+    <!-- General info card -->
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-info-circle me-2 text-primary"></i>Informations générales</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="text-muted small">Société</label>
+            <div class="fw-semibold">{{ demande.societe }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted small">Lieu de prise de service</label>
+            <div class="fw-semibold">{{ demande.lieu_prise_service }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="text-muted small">Type de contrat</label>
+            <div><span class="badge bg-primary fs-6">{{ demande.get_type_contrat_display }}</span></div>
+          </div>
+          <div class="col-md-4">
+            <label class="text-muted small">Date de démarrage</label>
+            <div class="fw-semibold">{{ demande.date_demarrage|date:"d/m/Y" }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="text-muted small">Date de fin</label>
+            <div class="fw-semibold">{{ demande.date_fin|date:"d/m/Y"|default:"—" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted small">Motif de recrutement</label>
+            <div class="fw-semibold">{{ demande.get_motif_recrutement_display }}</div>
+          </div>
+          {% if demande.zone_geographique %}
+          <div class="col-md-6">
+            <label class="text-muted small">Zone géographique</label>
+            <div class="fw-semibold">{{ demande.zone_geographique }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Post characteristics -->
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-truck me-2 text-primary"></i>Caractéristiques du poste</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="text-muted small">Types de véhicules</label>
+            <div>
+              {% for v in demande.vehicules.all %}
+              <span class="badge bg-secondary me-1">{{ v.nom }}</span>
+              {% empty %}<span class="text-muted">—</span>{% endfor %}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted small">Formations requises</label>
+            <div>
+              {% for f in demande.formations.all %}
+              <span class="badge bg-info text-dark me-1">{{ f.nom }}</span>
+              {% empty %}<span class="text-muted">—</span>{% endfor %}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="text-muted small">Manutention</label>
+            <div class="fw-semibold">{{ demande.get_manutention_display }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="text-muted small">Horaires</label>
+            <div class="fw-semibold">{{ demande.horaires_travail|default:"—" }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="text-muted small">Jours de travail</label>
+            <div class="fw-semibold">{{ demande.jours_travail|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contract-specific fields -->
+    {% if demande.type_contrat == 'CDI' %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-file-earmark-check me-2 text-success"></i>Conditions CDI</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="text-muted small">Salaire proposé</label>
+            <div class="fw-semibold">{% if demande.salaire_propose %}{{ demande.salaire_propose }} €/mois{% else %}—{% endif %}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted small">Période d'essai</label>
+            <div class="fw-semibold">{% if demande.periode_essai %}{{ demande.periode_essai }} mois{% else %}—{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% elif demande.type_contrat == 'CDD' %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-calendar-range me-2 text-warning"></i>Conditions CDD</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="text-muted small">Durée du contrat</label>
+            <div class="fw-semibold">{% if demande.duree_contrat %}{{ demande.duree_contrat }} jours{% else %}—{% endif %}</div>
+          </div>
+          {% if demande.motif_cdd %}
+          <div class="col-12">
+            <label class="text-muted small">Motif du CDD</label>
+            <div>{{ demande.motif_cdd }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% elif demande.type_contrat == 'INTERIM' %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-person-badge me-2 text-info"></i>Conditions Intérim</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="text-muted small">Agence d'intérim</label>
+            <div class="fw-semibold">{{ demande.agence_interim|default:"—" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted small">Taux horaire</label>
+            <div class="fw-semibold">{% if demande.taux_horaire_interim %}{{ demande.taux_horaire_interim }} €/h{% else %}—{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if demande.details_tournee %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-map me-2 text-primary"></i>Détails de la tournée</div>
+      <div class="card-body">{{ demande.details_tournee|linebreaks }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar info -->
+  <div class="col-lg-4">
+    <!-- Status timeline -->
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-clock-history me-2 text-primary"></i>Historique</div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for h in historique %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <span class="fw-semibold small">{{ h.get_action_display }}</span>
+              <span class="text-muted" style="font-size:.75rem">{{ h.date|date:"d/m/Y H:i" }}</span>
+            </div>
+            {% if h.utilisateur %}
+            <div class="text-muted" style="font-size:.8rem">par {{ h.utilisateur.get_full_name }}</div>
+            {% endif %}
+            {% if h.commentaire %}
+            <div class="text-muted small mt-1 fst-italic">{{ h.commentaire|truncatechars:80 }}</div>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="list-group-item text-muted text-center py-3">Aucun historique</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation block if applicable -->
+    {% if demande.statut in 'VALIDEE,REJETEE' %}
+    <div class="card mb-3 border-{% if demande.statut == 'VALIDEE' %}success{% else %}danger{% endif %}">
+      <div class="card-header bg-{% if demande.statut == 'VALIDEE' %}success{% else %}danger{% endif %} text-white">
+        <i class="bi bi-{% if demande.statut == 'VALIDEE' %}check-circle{% else %}x-circle{% endif %} me-2"></i>
+        {{ demande.get_statut_display }}
+      </div>
+      <div class="card-body">
+        {% if demande.validateur %}
+        <div class="mb-2">
+          <small class="text-muted">Par</small>
+          <div class="fw-semibold">{{ demande.validateur.get_full_name }}</div>
+        </div>
+        {% endif %}
+        {% if demande.date_validation %}
+        <div class="mb-2">
+          <small class="text-muted">Le</small>
+          <div>{{ demande.date_validation|date:"d/m/Y à H:i" }}</div>
+        </div>
+        {% endif %}
+        {% if demande.delai_traitement is not None %}
+        <div class="mb-2">
+          <small class="text-muted">Délai de traitement</small>
+          <div>{{ demande.delai_traitement }} jour{{ demande.delai_traitement|pluralize }}</div>
+        </div>
+        {% endif %}
+        {% if demande.commentaire_validation %}
+        <div class="mt-2 p-2 bg-light rounded">
+          <small class="text-muted d-block mb-1">Commentaire :</small>
+          {{ demande.commentaire_validation }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick actions -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-lightning me-2 text-primary"></i>Actions rapides</div>
+      <div class="list-group list-group-flush">
+        <a href="{% url 'documents:word' demande.pk %}" class="list-group-item list-group-item-action">
+          <i class="bi bi-file-word text-primary me-2"></i>Télécharger Word
+        </a>
+        <a href="{% url 'documents:pdf' demande.pk %}" class="list-group-item list-group-item-action">
+          <i class="bi bi-file-pdf text-danger me-2"></i>Télécharger PDF
+        </a>
+        {% if demande.statut == 'VALIDEE' %}
+        <a href="{% url 'scraping:benchmark' demande.pk %}" class="list-group-item list-group-item-action">
+          <i class="bi bi-graph-up text-info me-2"></i>Benchmark marché
+        </a>
+        <a href="{% url 'france_travail:offres' demande.pk %}" class="list-group-item list-group-item-action">
+          <i class="bi bi-briefcase text-success me-2"></i>Offres France Travail
+        </a>
+        <a href="{% url 'candidats:matching' demande.pk %}" class="list-group-item list-group-item-action">
+          <i class="bi bi-person-check-fill text-primary me-2"></i>Candidats CVthèque
+        </a>
+        {% endif %}
+        {% if user.is_superuser or user.role == 'ADMIN' or demande.manager == user and demande.statut == 'BROUILLON' %}
+        <a href="{% url 'demandes:delete' demande.pk %}" class="list-group-item list-group-item-action text-danger">
+          <i class="bi bi-trash me-2"></i>Supprimer
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

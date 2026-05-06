@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Offres France Travail — BMO{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'demandes:detail' demande.pk %}">{{ demande.reference }}</a></li>
+<li class="breadcrumb-item active">France Travail</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{% url 'demandes:detail' demande.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <div>
+    <h4 class="fw-bold mb-0"><i class="bi bi-briefcase me-2 text-primary"></i>Offres France Travail</h4>
+    <small class="text-muted">{{ demande.reference }} — {{ demande.societe }}</small>
+  </div>
+</div>
+
+{% if not api_configured %}
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  <strong>API non configurée.</strong> Renseignez CLIENT_ID et CLIENT_SECRET dans votre fichier .env
+</div>
+{% endif %}
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-transparent fw-semibold">Paramètres de recherche</div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Mots-clés</label>
+          <input type="text" name="keywords" class="form-control" value="{{ keywords_default }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Localisation</label>
+          <input type="text" name="location" class="form-control" value="{{ location_default }}">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" name="search" value="1" class="btn btn-primary w-100" {% if not api_configured %}disabled{% endif %}>
+            <i class="bi bi-search me-1"></i>Rechercher
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-{% if "Aucune" in error %}info{% else %}danger{% endif %}">
+  <i class="bi bi-info-circle me-2"></i>{{ error }}
+</div>
+{% endif %}
+
+{% if stats_salaires %}
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <h6 class="text-muted text-uppercase fw-semibold" style="font-size:.75rem;letter-spacing:.06em;">
+      <i class="bi bi-bar-chart-fill me-2 text-primary"></i>Benchmark salaires du marché
+      <span class="fw-normal">(basé sur {{ stats_salaires.nb_avec_salaire }} offre{{ stats_salaires.nb_avec_salaire|pluralize }} avec salaire sur {{ stats_salaires.total_offres }} trouvée{{ stats_salaires.total_offres|pluralize }})</span>
+    </h6>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center border-0" style="background:#f0fdf4;">
+      <div class="card-body py-3">
+        <div class="fw-bold text-success" style="font-size:1.8rem;">{{ stats_salaires.min }} €</div>
+        <div class="text-muted small">Salaire minimum / mois</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center border-2 border-primary" style="background:#eff6ff;">
+      <div class="card-body py-3">
+        <div class="fw-bold text-primary" style="font-size:1.8rem;">{{ stats_salaires.moy }} €</div>
+        <div class="text-muted small">Salaire moyen marché <span class="badge bg-primary">Référence</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center border-0" style="background:#fff7ed;">
+      <div class="card-body py-3">
+        <div class="fw-bold text-warning" style="font-size:1.8rem;">{{ stats_salaires.max }} €</div>
+        <div class="text-muted small">Salaire maximum / mois</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center border-0" style="background:#faf5ff;">
+      <div class="card-body py-3">
+        <div class="fw-bold" style="font-size:1.8rem;color:#7c3aed;">{{ total }}</div>
+        <div class="text-muted small">Offres similaires trouvées</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if offres %}
+<h6 class="text-muted text-uppercase fw-semibold mb-3" style="font-size:.75rem;letter-spacing:.06em;">
+  <i class="bi bi-list-ul me-2"></i>{{ total }} offre{{ total|pluralize }} similaire{{ total|pluralize }}
+</h6>
+<div class="row g-3">
+  {% for offre in offres %}
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="badge bg-primary-subtle text-primary">France Travail</span>
+          <span class="badge bg-secondary-subtle text-secondary">{{ offre.typeContratLibelle|default:"N/A" }}</span>
+        </div>
+        <h6 class="fw-bold">{{ offre.intitule }}</h6>
+        <div class="text-muted small mb-1"><i class="bi bi-building me-1"></i>{{ offre.entreprise.nom|default:"Non renseigné" }}</div>
+        <div class="text-muted small mb-1"><i class="bi bi-geo-alt me-1"></i>{{ offre.lieuTravail.libelle|default:"—" }}</div>
+        {% if offre.salaire.libelle %}
+        <div class="text-success small fw-semibold mt-1"><i class="bi bi-currency-euro me-1"></i>{{ offre.salaire.libelle }}</div>
+        {% endif %}
+        {% if offre.description %}
+        <p class="small text-muted mt-2 mb-0">{{ offre.description|truncatechars:150 }}</p>
+        {% endif %}
+      </div>
+      <div class="card-footer bg-transparent">
+        <a href="https://candidat.francetravail.fr/offres/recherche/detail/{{ offre.id }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+          <i class="bi bi-box-arrow-up-right me-1"></i>Voir sur France Travail
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% elif request.method == "POST" and not error %}
+<div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>Aucune offre trouvée. Essayez des mots-clés plus généraux.</div>
+{% endif %}
+{% endblock %}

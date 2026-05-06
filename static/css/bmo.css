@@ -1,0 +1,252 @@
+/* ============================================================
+   BMO — Gestion des Besoins en Main d'Œuvre
+   Custom Stylesheet v1.0
+   ============================================================ */
+
+/* ---- Variables ---- */
+:root {
+  --bmo-blue: #1e40af;
+  --bmo-blue-light: #3b82f6;
+  --bmo-sidebar-width: 260px;
+  --bmo-sidebar-bg: #0f172a;
+  --bmo-sidebar-text: #cbd5e1;
+  --bmo-sidebar-active: #1e40af;
+  --bmo-transition: .2s ease;
+}
+
+/* ---- Base ---- */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f1f5f9;
+  color: #1e293b;
+}
+
+/* ---- Sidebar ---- */
+#sidebar {
+  width: var(--bmo-sidebar-width);
+  min-height: 100vh;
+  background: var(--bmo-sidebar-bg);
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--bmo-transition);
+}
+
+#sidebar .sidebar-brand {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+#sidebar .sidebar-brand .brand-logo {
+  width: 40px; height: 40px;
+  background: var(--bmo-blue);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1rem; color: #fff;
+  flex-shrink: 0;
+}
+
+#sidebar .nav-link {
+  color: var(--bmo-sidebar-text);
+  padding: .6rem 1.25rem;
+  border-radius: 8px;
+  margin: 1px .5rem;
+  font-size: .875rem;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  transition: all var(--bmo-transition);
+}
+
+#sidebar .nav-link:hover {
+  color: #fff;
+  background: rgba(255,255,255,.08);
+}
+
+#sidebar .nav-link.active {
+  color: #fff;
+  background: var(--bmo-sidebar-active);
+  font-weight: 600;
+}
+
+#sidebar .nav-link i { font-size: 1.1rem; flex-shrink: 0; }
+
+#sidebar .nav-section-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: #64748b;
+  padding: 1rem 1.75rem .25rem;
+  font-weight: 600;
+}
+
+/* ---- Main content ---- */
+#main-content {
+  margin-left: var(--bmo-sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: .75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+}
+
+.topbar .topbar-title { font-weight: 700; font-size: 1.1rem; }
+
+.page-content { padding: 1.75rem; flex: 1; }
+
+/* ---- Cards ---- */
+.card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.stat-card {
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  transition: transform var(--bmo-transition), box-shadow var(--bmo-transition);
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+
+.stat-card .stat-icon {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+}
+
+.stat-card .stat-value { font-size: 2rem; font-weight: 800; line-height: 1; }
+.stat-card .stat-label { font-size: .8rem; color: #64748b; margin-top: .15rem; }
+
+/* ---- Badges statuts ---- */
+.badge-brouillon { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.badge-en_attente { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.badge-validee     { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.badge-rejetee     { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+
+/* ---- Tables ---- */
+.table th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: #64748b; font-weight: 600; }
+.table td { vertical-align: middle; }
+
+/* ---- Forms ---- */
+.form-control, .form-select {
+  border-color: #cbd5e1;
+  border-radius: 8px;
+  font-size: .9rem;
+  transition: border-color var(--bmo-transition), box-shadow var(--bmo-transition);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--bmo-blue-light);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+}
+
+.form-section {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.form-section-title {
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--bmo-blue);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 1.25rem;
+  padding-bottom: .625rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+/* ---- Buttons ---- */
+.btn-primary { background: var(--bmo-blue); border-color: var(--bmo-blue); }
+.btn-primary:hover { background: #1e3a8a; border-color: #1e3a8a; }
+.btn { border-radius: 8px; font-weight: 500; font-size: .875rem; }
+
+/* ---- Notifications badge ---- */
+.badge-notif {
+  font-size: .65rem;
+  padding: .2em .45em;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* ---- History timeline ---- */
+.history-timeline { list-style: none; padding: 0; margin: 0; }
+.history-timeline li { display: flex; gap: .75rem; padding-bottom: 1.25rem; position: relative; }
+.history-timeline li::before {
+  content: '';
+  position: absolute;
+  left: 14px; top: 28px;
+  width: 2px;
+  height: calc(100% - 14px);
+  background: #e2e8f0;
+}
+.history-timeline li:last-child::before { display: none; }
+.history-timeline .timeline-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+/* ---- Charts ---- */
+.chart-container { position: relative; }
+
+/* ---- Responsive ---- */
+@media (max-width: 991.98px) {
+  #sidebar { transform: translateX(-100%); }
+  #sidebar.show { transform: translateX(0); }
+  #main-content { margin-left: 0; }
+  .page-content { padding: 1rem; }
+}
+
+/* ---- Animations ---- */
+.fade-in { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ---- Login page ---- */
+.login-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 25px 60px rgba(0,0,0,.3);
+}
+
+/* ---- Utilities ---- */
+.text-truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

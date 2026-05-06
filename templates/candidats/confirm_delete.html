@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer {{ candidat.get_full_name }} — BMO{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body text-center p-5">
+        <i class="bi bi-exclamation-triangle-fill text-danger display-3 mb-3"></i>
+        <h4 class="fw-bold">Confirmer la suppression</h4>
+        <p class="text-muted">Vous allez supprimer le candidat <strong>{{ candidat.get_full_name }}</strong>. Cette action est irréversible.</p>
+        <form method="post" class="d-flex gap-3 justify-content-center mt-4">
+          {% csrf_token %}
+          <a href="{% url 'candidats:list' %}" class="btn btn-outline-secondary">Annuler</a>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-2"></i>Supprimer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

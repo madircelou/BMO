@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord — BMO{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Tableau de bord</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Tableau de bord</h4>
+    <small class="text-muted">Bienvenue, {{ user.get_full_name }}</small>
+  </div>
+  {% if user.role == 'MANAGER' or user.is_superuser or user.role == 'ADMIN' %}
+  <a href="{% url 'demandes:create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-2"></i>Nouvelle demande
+  </a>
+  {% endif %}
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card" style="background: linear-gradient(135deg, #1e408a, #2d5cb8);">
+      <i class="bi bi-file-earmark-text kpi-icon"></i>
+      <div class="kpi-value">{{ stats.total }}</div>
+      <div class="kpi-label">Total demandes</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card" style="background: linear-gradient(135deg, #fd7e14, #e8751a);">
+      <i class="bi bi-hourglass-split kpi-icon"></i>
+      <div class="kpi-value">{{ stats.en_attente }}</div>
+      <div class="kpi-label">En attente</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card" style="background: linear-gradient(135deg, #198754, #157347);">
+      <i class="bi bi-check-circle kpi-icon"></i>
+      <div class="kpi-value">{{ stats.validees }}</div>
+      <div class="kpi-label">Validées</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card" style="background: linear-gradient(135deg, #dc3545, #b02a37);">
+      <i class="bi bi-x-circle kpi-icon"></i>
+      <div class="kpi-value">{{ stats.rejetees }}</div>
+      <div class="kpi-label">Rejetées</div>
+    </div>
+  </div>
+</div>
+
+<!-- Secondary KPI -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <div class="display-6 fw-bold text-primary">{{ stats.taux_validation }}%</div>
+        <div class="text-muted small">Taux de validation</div>
+        <div class="progress mt-2" style="height: 6px;">
+          <div class="progress-bar bg-success" style="width: {{ stats.taux_validation }}%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <div class="display-6 fw-bold text-warning">{{ stats.delai_moyen }}</div>
+        <div class="text-muted small">Délai moyen de traitement (jours)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <div class="display-6 fw-bold text-info">{{ stats.ce_mois }}</div>
+        <div class="text-muted small">Demandes (30 derniers jours)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Recent demands -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2 text-primary"></i>Demandes récentes</span>
+        <a href="{% url 'demandes:list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Référence</th>
+                <th>Société</th>
+                <th>Type</th>
+                <th>Statut</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in recentes %}
+              <tr onclick="location.href='{% url 'demandes:detail' d.pk %}'">
+                <td><code class="text-primary">{{ d.reference }}</code></td>
+                <td>{{ d.societe }}</td>
+                <td><span class="badge bg-secondary">{{ d.get_type_contrat_display }}</span></td>
+                <td>
+                  <span class="badge badge-statut-{{ d.statut|lower }}">{{ d.get_statut_display }}</span>
+                </td>
+                <td class="text-muted small">{{ d.date_creation|date:"d/m/Y" }}</td>
+                <td>
+                  <a href="{% url 'demandes:detail' d.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4">Aucune demande pour l'instant.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demands to validate / sidebar info -->
+  <div class="col-lg-4">
+    {% if a_valider %}
+    <div class="card mb-3">
+      <div class="card-header">
+        <i class="bi bi-bell-fill me-2 text-warning"></i>
+        À valider <span class="badge bg-warning text-dark">{{ a_valider|length }}</span>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for d in a_valider %}
+        <a href="{% url 'demandes:validate' d.pk %}" class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between">
+            <strong class="text-primary small">{{ d.reference }}</strong>
+            <small class="text-muted">{{ d.date_soumission|date:"d/m" }}</small>
+          </div>
+          <div class="small text-muted">{{ d.manager.get_full_name }} — {{ d.societe }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick stats donut placeholder -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-pie-chart me-2 text-primary"></i>Répartition statuts</div>
+      <div class="card-body">
+        <canvas id="miniPie" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+fetch("{% url 'dashboard:api_statut' %}")
+  .then(r => r.json())
+  .then(data => {
+    new Chart(document.getElementById('miniPie'), {
+      type: 'doughnut',
+      data: {
+        labels: data.labels,
+        datasets: [{ data: data.data, backgroundColor: data.colors, borderWidth: 2 }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { size: 11 } } }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}
